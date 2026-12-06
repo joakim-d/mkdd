@@ -23,7 +23,8 @@ Main::Main() {
 
 }
 
-void Main::init(JKRSolidHeap *, u32, void *, void *, u32) {}
+void Main::init(JKRSolidHeap *, u32, void *, void *, u32) {
+}
 
 void Main::bootDSP() {
     JASAudioThread::bootDSP();
@@ -96,15 +97,26 @@ void Main::frameWork() {
     _80++;
 }
 
-static bool newSection(JAUSectionHeap* sectionHeap, CustomAudience<4>* audience)
+bool Main::createSection(CustomAudience<4>* audience)
 {
-    JAUSection* section = sectionHeap->pushNewSection();
-    JAUAudioArcLoader loader(section);
 
-    loader.load(audience);
-    section->finishBuild();
+    if(GameAudio::mLastBaaPointer == audience)
+    {
+        return true;
+    }
+    else if(mSectionHeap->getNumSections() != 1 && !mSectionHeap->popSection()){
+        return false;
+    }
+    else {
+        JAUSection* section = mSectionHeap->pushNewSection();
+        JAUAudioArcLoader loader(section);
 
-    mLastBaaPointer = audience;
+        loader.load(audience);
+        section->finishBuild();
+
+        mLastBaaPointer = audience;
+        return true;
+    }
 }
 
 void Main::changeSection(u32 r4) {
@@ -147,17 +159,7 @@ void Main::checkSection() {
         return;
     }
 
-    if(GameAudio::mLastBaaPointer == audience)
-    {
-        resetAudience = true;
-    }
-    else if(mSectionHeap->getNumSections() != 1 && !mSectionHeap->popSection()){
-        resetAudience = false;
-    }
-    else {
-        newSection(mSectionHeap, audience);
-        resetAudience = true;
-    }
+    resetAudience = createSection(audience);
 
     if(resetAudience) {
         _a4 = nullptr;
@@ -221,10 +223,13 @@ void Main::setPause(PAUSE_STATUS status) {
 }
 
 void Main::startSequenceBgm(u32 se) {
-    u8 pTrack = mTable->getPTrack(se);
+    const u8 pTrack = mTable->getPTrack(se);
     JAISoundHandle* handle;
     switch(pTrack)
     {
+    case 1:
+        handle = &_6c;
+        break;
     case 2:
         if(GameAudioParameters::getDemoMode() != 0)
         {
@@ -236,8 +241,6 @@ void Main::startSequenceBgm(u32 se) {
             _6c->getAuxiliary().moveVolume(0.f, 5);
         }
         mState.flags.b2 = 1;
-    case 1:
-        handle = &_6c;
         break;
     default:
         #line 756
@@ -246,37 +249,81 @@ void Main::startSequenceBgm(u32 se) {
     }
 
     mMgr->startSound(se, handle, NULL);
+
     if(!handle->isSoundAttached())
     {
-        JUT_WARNING_F(false, "GameAudioMain : startSequenceBgm failed\n");
+        #line 763
+        JUT_WARNING_F2("%s", "GameAudioMain : startSequenceBgm failed\n");
     }
 
     switch(se)
     {
+        case 0x01000000:
+            _a4 = NULL;
+
+            if(!createSection(_18->mAudience))
+            {
+                _a4 = _18->mAudience;
+            }
+            if(_50 != 0)
+            {
+                _74 = 0;
+                _78 = 0;
+                _7c = 0;
+                _49 = 0;
+                _4a = 0;
+                mPauseStatus = PAUSE_STATUS_RESUME;
+                _a0 = 1.f;
+                _4b = 0;
+                _50 = 1;
+                if(_70.isSoundAttached())
+                {
+                    _70->stop(0);
+                }
+                GameAudioParameters::setDemoMode(0);
+            }
+            updateBgmVolume(0);
+            _50 = 1;
+            break;
         case 0x01000001:
-        _a4 = NULL;
-        bool resetAudience;
-        if(GameAudio::mLastBaaPointer == mAudience)
-        {
-            resetAudience = true;
-        }
-        else if(mSectionHeap->getNumSections() != 1 && !mSectionHeap->popSection()){
-            resetAudience = false;
-        }
-        else {
-            newSection(mSectionHeap, mAudience);
-            resetAudience = true;
-        }
+            _a4 = NULL;
 
-        if(resetAudience)
-        {
-            _a4 = reinterpret_cast<CustomAudience<4>*>((reinterpret_cast<u32*>(_18) + 1));
-
-        }
-        _50 = 2;
-        updateBgmVolume(0);
-    break;
+            if(!createSection(_18->mAudience))
+            {
+                _a4 = _18->mAudience;
+            }
+            _50 = 2;
+            _a0 = 1.f;
+            updateBgmVolume(0);
+            break;
+        case 0x01000004:
+            _a0 = 1.f;
+            updateBgmVolume(0);
+            break;
     }
+
+    if(handle->isSoundAttached())
+    {
+        const u8 pTrack = mTable->getPTrack(se);
+        JAISoundHandle* handle;
+        switch(pTrack)
+        {
+        case 2:
+            break;
+        case 1:
+            if(!_70.isSoundAttached())
+            {
+                return;
+            }
+            _6c->getAuxiliary().moveVolume(0.f, 0);
+            break;
+        default:
+            #line 811
+            JUT_ASSERT_MSG(false, "Main::startSequenceBgm Track Error!!\n");
+            break;
+        }
+    }
+
 }
 
 void Main::stopSequenceBgm(u32 fadeout) {

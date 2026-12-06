@@ -134,6 +134,11 @@ public:
     static Main *getAudio() { return msBasic; };
 
 private:
+    struct Struct18 {
+        u8 _00[4];
+        CustomAudience<4> *mAudience;
+    };
+    bool createSection(CustomAudience<4>* audience);
     static Main sJAudio;
     static Main *msBasic;
 
@@ -143,7 +148,7 @@ private:
     CustomSoundTable *mTable;     // 0C
     u8 _10[4];                    //
     JAUSectionHeap *mSectionHeap; // 14
-    void* _18;
+    Struct18* _18;
     u8 _1c[0x24 - 0x1c];          //
     JAISoundHandle _24[4];        //
     JAISoundHandle _34[4];        //
@@ -161,7 +166,9 @@ private:
             u8 b7 : 1;
         } flags;
     } mState;
-    u8 _padding[3];               //
+    u8 _49;                       //
+    u8 _4a;                       //
+    u8 _4b;                       //
     PAUSE_STATUS mPauseStatus;    // 4C
     int _50;                      //
     u8 _54[0x64 - 0x54];          //
@@ -169,7 +176,7 @@ private:
     JAISoundHandle _68;           //
     JAISoundHandle _6c;           //
     JAISoundHandle _70;           //
-    u8 _74[0x78 - 0x74];          //
+    u32 _74;                      //
     u32 _78;
     u32 _7c;
     u32 _80;                      // mFrameCount?
