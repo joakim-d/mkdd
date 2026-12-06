@@ -99,7 +99,6 @@ void Main::frameWork() {
 
 bool Main::createSection(CustomAudience<4>* audience)
 {
-
     if(GameAudio::mLastBaaPointer == audience)
     {
         return true;
@@ -120,35 +119,14 @@ bool Main::createSection(CustomAudience<4>* audience)
 }
 
 void Main::changeSection(u32 r4) {
-    // _a4 = 0;
-    // bool same = false;
+    _a4 = NULL;
 
-    // if(mLastBaaPointer != &mAudience[r4])
-    // {
-    //     same = true;
-    // }
-    // else {
-    //     if(mSectionHeap->getNumSections() != 1)
-    //     {
-    //         mSectionHeap->popSection();
-    //     }
-    //     else {
-    //         mSectionHeap->pushNewSection();
-    //         JAUAudioArcLoader arcLoader(mSectionHeap);
+    if(createSection(_18->mAudience[r4]))
+    {
+        return;
+    }
 
-    //         arcLoader.load(mAudience);
-
-    //         mSectionHeap->finishBuild();
-
-    //         mLastBaaPointer = mAudience;
-    //         same = true;
-    //     }
-    // }
-    // if(same)
-    // {
-    //     _a4 = &mAudience[r4];
-    // }
-
+    _a4 = _18->mAudience[r4];
 }
 
 void Main::checkSection() {
@@ -261,9 +239,9 @@ void Main::startSequenceBgm(u32 se) {
         case 0x01000000:
             _a4 = NULL;
 
-            if(!createSection(_18->mAudience))
+            if(!createSection(_18->mAudience[0]))
             {
-                _a4 = _18->mAudience;
+                _a4 = _18->mAudience[0];
             }
             if(_50 != 0)
             {
@@ -288,9 +266,9 @@ void Main::startSequenceBgm(u32 se) {
         case 0x01000001:
             _a4 = NULL;
 
-            if(!createSection(_18->mAudience))
+            if(!createSection(_18->mAudience[0]))
             {
-                _a4 = _18->mAudience;
+                _a4 = _18->mAudience[0];
             }
             _50 = 2;
             _a0 = 1.f;

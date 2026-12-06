@@ -136,7 +136,7 @@ public:
 private:
     struct Struct18 {
         u8 _00[4];
-        CustomAudience<4> *mAudience;
+        CustomAudience<4> *mAudience[2];
     };
     bool createSection(CustomAudience<4>* audience);
     static Main sJAudio;
